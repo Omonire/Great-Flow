@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-hero">
+    <h1>Welcome to GreatFlow</h1>
+    <p>Automate your life with natural language instructions.</p>
+    {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.login') }}" class="btn">Get Started with Google</a>
+    {% else %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn">Go to Dashboard</a>
+    {% endif %}
+</div>
+{% endblock %}

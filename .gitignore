@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases
+instance/
+*.db
+
+# Logs
+logs/
+*.log
+
+# Environment variables
+.env
+
+# Build artifacts
+dist/
+build/
+*.egg-info/

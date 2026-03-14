@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="admin-container">
+    <h1>Super Admin Dashboard</h1>
+
+    <section>
+        <h2>Users</h2>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Credits</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.credits }}</td>
+                    <td>
+                        <form action="{{ url_for('admin.update_credits') }}" method="post" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="user_id" value="{{ user.id }}">
+                            <input type="number" name="amount" placeholder="Add/Sub credits" required>
+                            <button type="submit" class="btn small">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Recent Activity Logs</h2>
+        <ul class="log-list">
+            {% for log in logs %}
+                <li>[{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}] <strong>{{ log.user.email if log.user else 'System' }}</strong>: {{ log.activity_type }} - {{ log.description }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="danger-zone">
+        <h2>Danger Zone</h2>
+        <form action="{{ url_for('admin.reset_db') }}" method="post" onsubmit="return confirm('Are you sure you want to reset the entire database? This cannot be undone.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn danger">Reset Database</button>
+        </form>
+    </section>
+</div>
+
+<style>
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 0.8rem; text-align: left; }
+    .admin-table th { background-color: #f2f2f2; }
+    .small { padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+    .danger { background-color: #e74c3c; }
+    .log-list { background: #eee; padding: 1rem; border-radius: 4px; max-height: 300px; overflow-y: auto; font-family: monospace; }
+</style>
+{% endblock %}

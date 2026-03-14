@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <h3>Account Summary</h3>
+        <p><strong>Name:</strong> {{ current_user.name }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+        <p><strong>Credits:</strong> {{ current_user.credits }}</p>
+        <hr>
+        <h3>Usage History</h3>
+        <ul class="usage-list">
+            {% for usage in usages %}
+                <li>{{ usage.timestamp.strftime('%Y-%m-%d %H:%M') }}: {{ usage.credits_amount }} credits - {{ usage.activity_description }}</li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <section class="chat-interface">
+        <h2>AI Workflow Assistant</h2>
+        <div id="chat-window" class="chat-window">
+            {% for instruction in instructions %}
+                <div class="message user-message">
+                    <p><strong>You:</strong> {{ instruction.natural_language_input }}</p>
+                </div>
+                <div class="message ai-message">
+                    <p><strong>AI:</strong> {{ instruction.response }}</p>
+                    <span class="status {{ instruction.status }}">{{ instruction.status }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        <form action="{{ url_for('dashboard.execute') }}" method="post" class="chat-input">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <textarea name="instruction" placeholder="Tell GreatFlow what to do... (e.g., 'Send an email to boss@example.com saying I am finished')" required></textarea>
+            <button type="submit" class="btn">Execute</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
