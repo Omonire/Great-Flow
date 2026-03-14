@@ -2,6 +2,7 @@ import os
 from flask import Flask, render_template
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
+from flask_migrate import Migrate
 from config import Config
 from greatflow.models import db, User
 from greatflow.routes.auth import auth_bp
@@ -16,6 +17,7 @@ def create_app():
     # Initialize extensions
     db.init_app(app)
     csrf = CSRFProtect(app)
+    migrate = Migrate(app, db)
 
     login_manager = LoginManager()
     login_manager.login_view = 'auth.login'
@@ -33,6 +35,14 @@ def create_app():
     @app.route("/")
     def index():
         return render_template("index.html")
+
+    @app.errorhandler(404)
+    def page_not_found(e):
+        return render_template('index.html', error="Page not found"), 404
+
+    @app.errorhandler(500)
+    def internal_server_error(e):
+        return render_template('index.html', error="Internal server error"), 500
 
     # Initialize database
     with app.app_context():

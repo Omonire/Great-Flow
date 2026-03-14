@@ -4,7 +4,7 @@ import requests
 import json
 import secrets
 from oauthlib.oauth2 import WebApplicationClient
-from greatflow.models import db, User, ActivityLog
+from greatflow.models import db, User, ActivityLog, Integration
 from greatflow.utils.logger import auth_logger
 
 auth_bp = Blueprint('auth', __name__)
@@ -83,7 +83,18 @@ def callback():
     db.session.commit()
 
     auth_logger.info(f"User logged in: {users_email}")
-    session['google_token'] = token_response.json()
+
+    # Store token in database
+    token_json = token_response.json()
+    session['google_token'] = token_json
+
+    integration = Integration.query.filter_by(user_id=user.id, service_name='google').first()
+    if not integration:
+        integration = Integration(user_id=user.id, service_name='google')
+        db.session.add(integration)
+
+    integration.credentials_json = token_json
+    db.session.commit()
 
     return redirect(url_for("dashboard.index"))
 

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from flask_login import login_required, current_user
-from greatflow.models import db, Instruction, CreditUsage, ActivityLog
+from greatflow.models import db, Instruction, CreditUsage, ActivityLog, Integration
 from greatflow.ai.agent import get_agent_executor
 from greatflow.utils.logger import ai_logger
 
@@ -32,7 +32,9 @@ def execute():
     db.session.commit()
 
     # Get agent and execute
-    token = session.get('google_token')
+    integration = Integration.query.filter_by(user_id=current_user.id, service_name='google').first()
+    token = integration.credentials_json if integration else session.get('google_token')
+
     if not token:
         flash("Google account not connected or session expired. Please log in again.")
         return redirect(url_for("auth.login"))

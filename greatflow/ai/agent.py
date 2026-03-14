@@ -1,5 +1,5 @@
 from typing import List
-from langchain_openai import OpenAI
+from langchain_openai import OpenAI, ChatOpenAI
 from langchain.agents import initialize_agent, AgentType
 from langchain.tools import StructuredTool
 from pydantic import BaseModel, Field
@@ -27,7 +27,8 @@ def get_agent_executor(user_token):
     Initializes and returns a LangChain agent executor configured with Google services.
     """
     try:
-        llm = OpenAI(temperature=0)
+        # Use ChatOpenAI for better structured instruction following
+        llm = ChatOpenAI(model_name="gpt-3.5-turbo", temperature=0)
         gmail = GmailService(user_token)
         calendar = CalendarService(user_token)
         sheets = SheetsService(user_token)

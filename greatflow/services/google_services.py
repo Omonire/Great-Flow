@@ -1,17 +1,23 @@
 from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
 from googleapiclient.discovery import build
 from flask import session
 
 class GoogleService:
     def __init__(self, token):
+        from flask import current_app
         self.credentials = Credentials(
             token=token.get('access_token'),
             refresh_token=token.get('refresh_token'),
             token_uri="https://oauth2.googleapis.com/token",
-            client_id=None, # Will be set by Credentials object if needed
-            client_secret=None,
+            client_id=current_app.config['GOOGLE_CLIENT_ID'],
+            client_secret=current_app.config['GOOGLE_CLIENT_SECRET'],
             scopes=token.get('scope')
         )
+
+        # Check if token is expired and refresh if necessary
+        if self.credentials.expired and self.credentials.refresh_token:
+            self.credentials.refresh(Request())
 
 class GmailService(GoogleService):
     def __init__(self, token):
