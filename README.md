@@ -58,6 +58,21 @@ python app.py
 ```
 The application will automatically initialize the SQLite database if it doesn't exist and start the Flask server on `http://localhost:5000`.
 
+## ☁️ Deployment to Vercel
+
+GreatFlow is ready to be hosted on Vercel as a serverless application.
+
+### Important: Database Persistence
+Vercel's filesystem is read-only and ephemeral. If you use the default SQLite database, **your data will be lost** whenever the serverless function restarts. For a production deployment on Vercel:
+1.  **Use an external database:** Connect to a hosted PostgreSQL instance (e.g., Supabase, Neon, or Railway).
+2.  **Environment Variables:** Set the `DATABASE_URL` environment variable in Vercel to point to your hosted database (e.g., `postgresql://user:pass@host:port/dbname`).
+
+### Deployment Steps:
+1.  **Install Vercel CLI:** `npm i -g vercel`
+2.  **Deploy:** Run `vercel` in the root directory.
+3.  **Configure Environment Variables:** In the Vercel Dashboard, add your `.env` variables (GOOGLE_CLIENT_ID, OPENAI_API_KEY, etc.).
+4.  **Redirect URI:** Ensure your Google OAuth Redirect URI is updated to your Vercel deployment URL (e.g., `https://your-app.vercel.app/login/callback`).
+
 ## 🛡 Security & Design
 
 - **Thread-Safety:** OAuth clients are initialized within request contexts to prevent session bleeding between users.
