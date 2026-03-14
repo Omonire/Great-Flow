@@ -44,13 +44,15 @@ def create_app():
     def internal_server_error(e):
         return render_template('index.html', error="Internal server error"), 500
 
-    # Initialize database
+    # Initialize database (only for SQLite if no migrations)
+    # In production with migrations, we use 'flask db upgrade' in build.sh
     with app.app_context():
-        if not os.path.exists('instance/greatflow.db'):
-            db.create_all()
-            system_logger.info("Database initialized.")
-        else:
-            system_logger.info("Database already exists.")
+        if 'sqlite' in app.config['SQLALCHEMY_DATABASE_URI']:
+            if not os.path.exists('instance/greatflow.db'):
+                db.create_all()
+                system_logger.info("SQLite Database initialized via db.create_all().")
+            else:
+                system_logger.info("SQLite Database already exists.")
 
     return app
 
