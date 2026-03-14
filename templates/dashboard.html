@@ -1,39 +1,111 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="dashboard-container">
-    <aside class="sidebar">
-        <h3>Account Summary</h3>
-        <p><strong>Name:</strong> {{ current_user.name }}</p>
-        <p><strong>Email:</strong> {{ current_user.email }}</p>
-        <p><strong>Credits:</strong> {{ current_user.credits }}</p>
-        <hr>
-        <h3>Usage History</h3>
-        <ul class="usage-list">
-            {% for usage in usages %}
-                <li>{{ usage.timestamp.strftime('%Y-%m-%d %H:%M') }}: {{ usage.credits_amount }} credits - {{ usage.activity_description }}</li>
-            {% endfor %}
-        </ul>
-    </aside>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar -->
+        <aside class="lg:col-span-1 space-y-8">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-lg font-bold text-dark mb-4 border-b pb-2">Account Summary</h3>
+                <div class="space-y-3 text-sm">
+                    <p><span class="text-gray-500 block">Name</span> <span class="font-medium text-dark">{{ current_user.name }}</span></p>
+                    <p><span class="text-gray-500 block">Email</span> <span class="font-medium text-dark">{{ current_user.email }}</span></p>
+                    <p><span class="text-gray-500 block">Credits</span> <span class="inline-block px-2 py-1 bg-blue-50 text-primary font-bold rounded">{{ current_user.credits }}</span></p>
+                </div>
+            </div>
 
-    <section class="chat-interface">
-        <h2>AI Workflow Assistant</h2>
-        <div id="chat-window" class="chat-window">
-            {% for instruction in instructions %}
-                <div class="message user-message">
-                    <p><strong>You:</strong> {{ instruction.natural_language_input }}</p>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <h3 class="text-lg font-bold text-dark mb-4 border-b pb-2">Usage History</h3>
+                <ul class="space-y-4 max-h-96 overflow-y-auto pr-2">
+                    {% for usage in usages %}
+                        <li class="text-xs border-b border-gray-50 pb-2">
+                            <span class="text-gray-400 block mb-1">{{ usage.timestamp.strftime('%Y-%m-%d %H:%M') }}</span>
+                            <span class="font-medium {% if usage.credits_amount < 0 %}text-red-600{% else %}text-green-600{% endif %}">
+                                {{ usage.credits_amount }} credits
+                            </span>
+                            <p class="text-gray-500 mt-1">{{ usage.activity_description }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <section class="lg:col-span-3">
+            <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden flex flex-col h-[700px]">
+                <div class="bg-dark p-6 text-white flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold">AI Workflow Assistant</h2>
+                        <p class="text-xs text-gray-400">Automate Gmail, Sheets, and Calendar</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span class="text-xs font-medium">System Online</span>
+                    </div>
                 </div>
-                <div class="message ai-message">
-                    <p><strong>AI:</strong> {{ instruction.response }}</p>
-                    <span class="status {{ instruction.status }}">{{ instruction.status }}</span>
+
+                <div id="chat-window" class="flex-grow p-6 overflow-y-auto space-y-6 bg-slate-50">
+                    {% if not instructions %}
+                        <div class="text-center py-20">
+                            <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-primary">
+                                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                            </div>
+                            <h4 class="text-dark font-bold">Start your first automation</h4>
+                            <p class="text-gray-400 text-sm">Type an instruction below to get started</p>
+                        </div>
+                    {% endif %}
+
+                    {% for instruction in instructions %}
+                        <!-- User Message -->
+                        <div class="flex justify-end">
+                            <div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none max-w-[80%] shadow-md">
+                                <p class="text-sm font-medium">You</p>
+                                <p class="mt-1">{{ instruction.natural_language_input }}</p>
+                            </div>
+                        </div>
+
+                        <!-- AI Response -->
+                        <div class="flex justify-start">
+                            <div class="bg-white p-4 rounded-2xl rounded-tl-none max-w-[80%] shadow-md border border-gray-100">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">GreatFlow AI</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full {% if instruction.status == 'success' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %} font-bold uppercase">
+                                        {{ instruction.status }}
+                                    </span>
+                                </div>
+                                <div class="text-gray-700 prose prose-sm">
+                                    {{ instruction.response }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </div>
-        <form action="{{ url_for('dashboard.execute') }}" method="post" class="chat-input">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <textarea name="instruction" placeholder="Tell GreatFlow what to do... (e.g., 'Send an email to boss@example.com saying I am finished')" required></textarea>
-            <button type="submit" class="btn">Execute</button>
-        </form>
-    </section>
+
+                <div class="p-6 bg-white border-t border-gray-100">
+                    <form action="{{ url_for('dashboard.execute') }}" method="post" class="relative">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <textarea
+                            name="instruction"
+                            rows="2"
+                            class="w-full bg-slate-50 border border-gray-200 rounded-2xl p-4 pr-16 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none transition"
+                            placeholder="Tell GreatFlow what to do... (e.g., 'Email boss@example.com that I'm done')"
+                            required></textarea>
+                        <button
+                            type="submit"
+                            class="absolute right-3 bottom-3 p-3 bg-primary text-white rounded-xl hover:bg-blue-600 transition shadow-lg shadow-blue-200 focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </button>
+                    </form>
+                    <p class="text-[10px] text-gray-400 mt-2 text-center italic">Each automation costs 10 credits. AI can sometimes produce unexpected results.</p>
+                </div>
+            </div>
+        </section>
+    </div>
 </div>
+
+<script>
+    // Auto scroll to bottom of chat
+    const chatWindow = document.getElementById('chat-window');
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+</script>
 {% endblock %}

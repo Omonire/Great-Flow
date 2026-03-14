@@ -19,7 +19,7 @@ class GreatFlowTestCase(unittest.TestCase):
     def test_index_page(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Welcome to GreatFlow', response.data)
+        self.assertIn(b'Automate Your Workflow', response.data)
 
     def test_user_creation(self):
         with self.app.app_context():
